@@ -34,20 +34,14 @@ def health_check(request):
 # Signup API
 @api_view(['POST'])
 def register(request):
-    print("Incoming data:", request.data)
     serializer = RegisterSerializer(data=request.data)
     try:
         if serializer.is_valid():
-            print(serializer.save())
             user = serializer.save()
-            print("incoming 2")
-            refresh = RefreshToken.for_user(user)
-            access = str(refresh.access_token)
-            refresh = RefreshToken.for_user(user)
-            print("Created user:", user.username)
 
             # Generate JWT tokens for auto login
             refresh = RefreshToken.for_user(user)
+            access = str(refresh.access_token)
             return Response({
                 "msg": "User created successfully",
                 "refresh": str(refresh),
@@ -56,10 +50,8 @@ def register(request):
                 "email": user.email,
             }, status=status.HTTP_201_CREATED)
 
-        print("Validation errors:", serializer.errors)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     except Exception as e:
-        print("Exception:", str(e))
         return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 # Login API
@@ -868,4 +860,4 @@ def admin_analytics(request):
         "category_breakdown": category_breakdown,
     })
 
-
+
